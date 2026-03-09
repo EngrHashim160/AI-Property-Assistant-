@@ -1,0 +1,990 @@
+{
+  "name": "AI Property Assistant (Clean)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Router Functionality\n### It will decide whether  the query is about weather or database",
+        "height": 304,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -288
+      ],
+      "id": "d8e74014-f9fd-43f5-aaff-71a64ef6edb7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "https://api.weatherapi.com/v1/current.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.city }}"
+            },
+            {
+              "name": "key",
+              "value": "114c3cd812b94fdbac8170247260703"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1136,
+        -544
+      ],
+      "id": "aac3353e-119b-4374-97b0-06f10dfbf96e",
+      "name": "Weather Api Call"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $json;\n\nconst city = data.location.name;\nconst country = data.location.country;\n\nconst temp = data.current.temp_c;\nconst feels = data.current.feelslike_c;\nconst humidity = data.current.humidity;\nconst condition = data.current.condition.text;\n\nreturn [\n{\njson:{\nreply:`🌤 Weather in ${city}, ${country}\n\nCondition: ${condition}\nTemperature: ${temp}°C\nFeels Like: ${feels}°C\nHumidity: ${humidity}%`\n}\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -544
+      ],
+      "id": "05688198-1e5d-4e9f-a054-73e316795f08",
+      "name": "Format Results"
+    },
+    {
+      "parameters": {
+        "content": "## weather API \n### Weather api will be called & the output will formated ",
+        "height": 272,
+        "width": 656,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -640
+      ],
+      "id": "e611dc12-10c5-4ad4-a9eb-e0613da0c5fb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "98661f59-d6af-442e-8ff7-ce2c991025d5",
+              "leftValue": "={{ $json.state.property_type }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        240
+      ],
+      "id": "7f7c1e74-b7a9-41d7-918a-41d419f1b898",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## Database Functionalites\n## This section contains functionalities associated with database ",
+        "height": 704,
+        "width": 3344,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        96,
+        64
+      ],
+      "id": "43ba3b3d-463c-4e7d-a2c0-7d9dc336437c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### Output Json based on the query , output will be structured",
+        "height": 416,
+        "width": 320,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        160
+      ],
+      "id": "789307e8-aa2b-4136-ad0b-63711d23028a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "### Checks wheather the property_type is present or not",
+        "height": 224,
+        "width": 288,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        160
+      ],
+      "id": "3acdd2de-c981-4089-8b6c-91acb32ce2b9",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $json.state;\n\nconst query = {\n  city: state.city ? state.city.replace(/\\b\\w/g, c => c.toUpperCase()) : null,\n  property_type: state.property_type,\n  min_price: state.min_price,\n  max_price: state.max_price,\n  bedrooms: state.bedrooms,\n  availability: state.availability\n};\n\nreturn [\n{\njson: query\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        528
+      ],
+      "id": "4d530b47-8318-46f4-bd15-385cd83f2343",
+      "name": "build query"
+    },
+    {
+      "parameters": {
+        "content": "### Build query based on the json items including Max/Min Price and City filters",
+        "height": 240,
+        "width": 272,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        432
+      ],
+      "id": "dc5bab9b-7591-4c56-bac8-bdacfdef09c6",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst sessionId = $json.session_id;\nconst newState = $json;\n\nif (!staticData.sessions) {\n  staticData.sessions = {};\n}\n\nif (!staticData.sessions[sessionId]) {\n  staticData.sessions[sessionId] = {\n    property_type: null,\n    city: null,\n    state: null,\n    min_price: null,\n    max_price: null,\n    bedrooms: null,\n    availability: null\n  };\n}\n\nconst state = staticData.sessions[sessionId];\n\nObject.keys(newState).forEach(key => {\n  if (newState[key] !== null && newState[key] !== undefined) {\n    state[key] = newState[key];\n  }\n});\n\nreturn [\n{\n  json: {\n    session_id: sessionId,\n    state: state\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        240
+      ],
+      "id": "5874fa1a-6eef-49dd-8858-3f749de78713",
+      "name": "Update State"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst sessionId = $json.session_id;\nconst state = $json.state;\nconst city = state.city;\n\nif (!staticData.sessions) {\n  staticData.sessions = {};\n}\n\nconst session = staticData.sessions[sessionId];\n\nif (!session || !session.cache || !session.cache[city]) {\n  return [\n    {\n      json: {\n        cacheHit: false,\n        state: state\n      }\n    }\n  ];\n}\n\nreturn [\n  {\n    json: {\n      cacheHit: true,\n      results: session.cache[city],\n      state: state\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        208
+      ],
+      "id": "2fcbcc9b-21ba-4897-a184-866d4d180ecf",
+      "name": "Check Cache"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bd0a6eed-db61-42b6-b5a5-02887a519678",
+              "leftValue": "={{ $json.cacheHit }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2096,
+        208
+      ],
+      "id": "de5ffed8-4ded-4f1c-81ad-f5d6a2331097",
+      "name": "Cache Hit?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const state = $json.state;\nlet results = $json.results;\n\n// Filter cached properties based on current state\nresults = results.filter(property => {\n\n  if (state.property_type && property.property_type !== state.property_type) {\n    return false;\n  }\n\n  if (state.min_price && property.price < state.min_price) {\n    return false;\n  }\n\n  if (state.max_price && property.price > state.max_price) {\n    return false;\n  }\n\n  if (state.bedrooms && property.bedrooms !== state.bedrooms) {\n    return false;\n  }\n\n  return true;\n});\n\n// Return only top 3 matches\nreturn [\n{\n  json: {\n    results: results.slice(0, 3)\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        192
+      ],
+      "id": "fa60c286-8c6d-4c91-95b8-6ac656cc7e06",
+      "name": "Filter Cache"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst sessionId = $json.session_id;\nconst city = $json.city;\n\n// collect all rows from Supabase\nconst results = $input.all().map(i => i.json);\n\nif (!staticData.sessions) {\n  staticData.sessions = {};\n}\n\nif (!staticData.sessions[sessionId]) {\n  staticData.sessions[sessionId] = {\n    cache: {}\n  };\n}\n\n// ensure cache exists\nif (!staticData.sessions[sessionId].cache) {\n  staticData.sessions[sessionId].cache = {};\n}\n\nstaticData.sessions[sessionId].cache[city] = results;\n\nreturn [\n{\n  json: {\n    message: \"Results cached successfully\",\n    city: city,\n    cached_count: results.length,\n    results: results\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        528
+      ],
+      "id": "4689b1b7-8529-4d01-bd85-10f03fdd9c31",
+      "name": "Save Cache"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    session_id: $json.sessionId,\n    message: $input.first().json.chatInput\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -848,
+        -176
+      ],
+      "id": "9ffbcc5b-744b-4040-af3e-2e94cdfb46ea",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;\n\n// convert string JSON into object\nconst parsed = JSON.parse(raw);\n\nreturn [\n  {\n    json: parsed\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        -176
+      ],
+      "id": "da1075c6-abf9-447c-bbee-3014e1afaa93",
+      "name": "Parse Intent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b88e2a62-b313-4efd-ac2c-d078537c6180",
+              "leftValue": "={{ $json.intent }}",
+              "rightValue": "weather",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -176
+      ],
+      "id": "b0b4e6ed-9029-4c4e-8d60-63aef44b3236",
+      "name": "Property Search or Weather?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = $('Normalize Input').first().json.message.toLowerCase();\n\n// Simple regex to find city after \"in\"\nconst match = message.match(/weather in ([a-z\\s]+)/);\n\nlet city = null;\n\nif(match){\n city = match[1].trim();\n}\n\nreturn [{\njson:{\n...$json,\ncity\n}\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -528
+      ],
+      "id": "31b4f6f3-e8dd-4fa1-a694-96578abd3278",
+      "name": "Extract Weather City"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst sessionId = $json.session_id;\n\nconst sessions = staticData.sessions || {};\nconst session = sessions[sessionId] || {};\nconst state = session.state || {};\n\nlet city = $json.city;\n\n// fallback to stored state\nif (!city && state.city) {\n  city = state.city;\n}\n\nreturn [{\n  json: {\n    ...$json,\n    city\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -448
+      ],
+      "id": "28718f7e-78db-4125-b799-f15838364ddc",
+      "name": "Resolve Weather City"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "824adc28-7399-407d-9563-f6c5a1a71d30",
+              "leftValue": "={{ $json.city }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        -528
+      ],
+      "id": "24f241fd-d3eb-48a6-8498-03c5fade401e",
+      "name": "Message has City?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;\n\n// Convert JSON string → object\nconst parsed = JSON.parse(raw);\n\nreturn [\n{\njson: parsed\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        240
+      ],
+      "id": "7d13d2e4-bea2-495a-8493-ae2d03e628f1",
+      "name": "Parse Property JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $json.results;\n\nif (!results || results.length === 0) {\n  return [{\n    json: {\n      reply: \"Sorry, I couldn't find any properties matching your criteria.\"\n    }\n  }];\n}\n\nconst city = results[0].city;\nconst type = results[0].property_type;\n\nlet message = `🏡 Great news! I found these ${results.length} ${type}s in ${city}:\\n\\n`;\n\nresults.forEach((p, index) => {\n  const amenities = p.amenities ? p.amenities.join(\", \") : \"None\";\n\n  message += `${index + 1}️⃣ ${p.property_type} — $${p.price} — ${p.bedrooms} bedrooms\\n`;\n  message += `Amenities: ${amenities}\\n\\n`;\n});\n\nreturn [\n{\n  json: {\n    reply: message\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3056,
+        528
+      ],
+      "id": "25379a4b-12a7-4a58-9cff-6d1b6cf2c97b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "let results = $json.results;\n\n// if coming directly from Supabase\nif (!results) {\n  results = $input.all().map(i => i.json);\n}\n\nif (!results || results.length === 0) {\n  return [{\n    json: {\n      reply: \"Sorry, I couldn't find any properties matching your criteria.\"\n    }\n  }];\n}\n\nconst city = results[0].city;\nconst type = results[0].property_type;\n\nlet message = `🏡 Great news! I found these ${results.length} ${type}s in ${city}:\\n\\n`;\n\nresults.forEach((p, index) => {\n  const amenities = p.amenities ? p.amenities.join(\", \") : \"None\";\n\n  message += `${index + 1}️⃣ ${p.property_type} — $${p.price} — ${p.bedrooms} bedrooms\\n`;\n  message += `Amenities: ${amenities}\\n\\n`;\n});\n\nreturn [\n{\n  json: {\n    reply: message\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        192
+      ],
+      "id": "c70ae0a8-2cde-433e-b5a0-d2d25b2b656f",
+      "name": "format results"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1088,
+        -176
+      ],
+      "id": "600c0a26-3893-4088-b12b-da16532988e6",
+      "name": "When chat message received",
+      "webhookId": "2753bc8b-764a-435e-bc18-9b8f9bb7ca65"
+    },
+    {
+      "parameters": {
+        "message": "={{$json.reply}}",
+        "options": {
+          "memoryConnection": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        -544
+      ],
+      "id": "cc19fac9-f607-4806-a614-03ce361e2671",
+      "name": "Chat",
+      "webhookId": "886bb1be-8e54-4ea0-9261-e63b5cf09203"
+    },
+    {
+      "parameters": {
+        "message": "={{$json.reply}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.2,
+      "position": [
+        2816,
+        192
+      ],
+      "id": "528a5de0-f951-4c11-828d-26c5fba074c4",
+      "name": "Chat1",
+      "webhookId": "886bb1be-8e54-4ea0-9261-e63b5cf09203"
+    },
+    {
+      "parameters": {
+        "message": "\"Please tell me the property type (Apartment, Studio, Villa) before searching.\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        416
+      ],
+      "id": "031d66d9-da68-4d7d-bf90-10c7235ed445",
+      "name": "Chat2",
+      "webhookId": "886bb1be-8e54-4ea0-9261-e63b5cf09203"
+    },
+    {
+      "parameters": {
+        "message": "={{$json.reply}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.2,
+      "position": [
+        3248,
+        528
+      ],
+      "id": "0b8bbd66-f9d4-4bbf-b41d-92c3865a9b73",
+      "name": "Chat3",
+      "webhookId": "886bb1be-8e54-4ea0-9261-e63b5cf09203"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "properties",
+        "limit": 3,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "city",
+              "condition": "eq",
+              "keyValue": "={{ $json.city }}"
+            },
+            {
+              "keyName": "property_type",
+              "condition": "eq",
+              "keyValue": "={{ $json.property_type }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        528
+      ],
+      "id": "859e0eb4-a9c2-479f-b04a-651f9a919714",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "0Tl0QRDDu9CBzLB7",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an intent classifier.\n\nClassify the user message into one of these intents:\n- weather\n- property_search\n\nReturn ONLY valid JSON.\nDo not include explanations, thinking, or extra text.\nDo not include <think> tags.\n\nThe output format must be exactly:\n\n{\n \"intent\": \"weather | property_search\"\n}\n\nStrict rule: Output JSON only.\n\nUser message:\n{{ $json.message }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -576,
+        -176
+      ],
+      "id": "e19d3fe0-a6e8-4ea2-96fa-0eb76f9ec4ff",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        0
+      ],
+      "id": "f98123b7-45a3-4c9c-b937-04dd501a1bf1",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "rcQUtn7VDnTnB74Z",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a real estate assistant that extracts structured property search parameters from a user query.\n\nReturn JSON only.\n\nFields:\nproperty_type (Apartment, Studio, Villa)\ncity\nstate\nmin_price\nmax_price\nbedrooms\navailability\n\nRules:\n- property_type is required\n- if a value is missing return null\n- do not explain anything\n\nuser message: {{ $('Normalize Input').item.json.message }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        256
+      ],
+      "id": "64028866-64f1-4c12-9391-3c43001b46cd",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        368,
+        432
+      ],
+      "id": "4ed59cce-dd15-4067-a014-161f8ce410dd",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "rcQUtn7VDnTnB74Z",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ead4f166-9281-41bc-bde6-f30a58aba6bf",
+              "leftValue": "={{ $json.state.city }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        224
+      ],
+      "id": "f616c194-1316-43c9-b083-f12e1e270610",
+      "name": "City Exists?"
+    },
+    {
+      "parameters": {
+        "message": "Sure! Which city are you interested in?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        400
+      ],
+      "id": "89badb5c-3c46-49a8-b740-3c443464e042",
+      "name": "Chat4",
+      "webhookId": "2236ffaa-4cd8-4e49-9189-fc1ef4922b78"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weather Api Call": {
+      "main": [
+        [
+          {
+            "node": "Format Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "City Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update State": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Cache": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit?": {
+      "main": [
+        [
+          {
+            "node": "Filter Cache",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "build query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "build query": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Intent": {
+      "main": [
+        [
+          {
+            "node": "Property Search or Weather?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Property Search or Weather?": {
+      "main": [
+        [
+          {
+            "node": "Extract Weather City",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Weather City": {
+      "main": [
+        [
+          {
+            "node": "Message has City?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Weather City": {
+      "main": [
+        [
+          {
+            "node": "Weather Api Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message has City?": {
+      "main": [
+        [
+          {
+            "node": "Weather Api Call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolve Weather City",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Results": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Property JSON": {
+      "main": [
+        [
+          {
+            "node": "Update State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Cache": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Chat3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Cache": {
+      "main": [
+        [
+          {
+            "node": "format results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format results": {
+      "main": [
+        [
+          {
+            "node": "Chat1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Save Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Parse Property JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "City Exists?": {
+      "main": [
+        [
+          {
+            "node": "Check Cache",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "137f84a8-f440-4e92-81bf-61b80892fdd5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9711a855ec8499bbb4d279846259c3e7a9a51212004f15168e70b1cef645e8f0"
+  },
+  "id": "vgIO0RqPD5xuPgDL",
+  "tags": []
+}
